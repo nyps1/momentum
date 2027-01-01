@@ -1,0 +1,36 @@
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+APIKEY.txt
+.secrets/
+*.pem
+*.pfx
+*.key
+.shioaji*
+shioaji.log
+*.log
+
+# Runtime data, local cache & generated reports
+/data/
+/output/
+/config/local_state.json
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.xlsx
+
+# Python & tooling artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.DS_Store

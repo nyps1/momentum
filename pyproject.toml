@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "momentum-screener"
+version = "0.1.0"
+description = "Taiwan stock strong-momentum screener and dual-session exit monitor (Strategies 1, 2, 3)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "shioaji>=1.8.0",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "openpyxl>=3.1",
+    "requests>=2.32",
+    "PyYAML>=6.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+momentum-screener = "momentum.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

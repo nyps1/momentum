@@ -1,0 +1,82 @@
+# 台股強勢股動能策略篩選與出場監控系統參數設定
+# 規格來源：docs/strong_stock_momentum_strategy.md
+
+universe:
+  include_stock: true
+  include_etf: true
+
+filter:
+  # 近 5 日平均成交金額 >= NT$3,000 萬
+  min_avg_amount_5d: 30000000
+  # RS 綜合分數 = 0.6 * Rank(20日報酬) + 0.4 * Rank(60日報酬) >= 0.75
+  rs_weight_20d: 0.6
+  rs_weight_60d: 0.4
+  min_rs_score: 0.75
+  # 中期趨勢：Close > 20MA
+  trend_ma_window: 20
+  # 量能基準：20 日均量
+  ma_vol_window: 20
+
+entry_a:
+  # 條件 A｜拉出新高後 10%～20% 追價（優先）
+  near_high60_ratio: 0.98
+  dist_ma20_min: 0.10
+  dist_ma20_max: 0.22
+  dist_low20_min: 0.12
+  dist_low20_max: 0.24
+  dist_low20_ma20_min: 0.08
+  min_daily_return: 0.02
+  min_vol_ratio: 1.3
+
+entry_b:
+  # 條件 B｜帶量突破重要均線（季線 60MA 或年線 240MA）
+  breakout_mas: [60, 240]
+  min_daily_return: 0.025
+  min_vol_ratio: 1.5
+
+warnings:
+  # 若無漲停參考價欄位時，以單日漲幅 >= +9.5% 標註漲停警示
+  limit_up_return_fallback: 0.095
+
+regime:
+  # 策略二：加權指數 Close > 60MA
+  s2_ma_window: 60
+  # 策略三：大盤多均線收腳解鎖狀態機
+  s3_major_mas: [60, 120, 240, 480, 720, 1200]
+  s3_lower_unlock_mas: [120, 240, 480, 720, 1200]
+  # 觸及容許誤差：下方 Low <= MA * (1 + 0.005)；上方 High >= MA * (1 - 0.005)
+  s3_touch_tolerance: 0.005
+  # 收腳反彈確認：下影線 >= 振幅 25% 或 收盤較最低價反彈 >= +0.5%
+  s3_lower_shadow_ratio_min: 0.25
+  s3_rebound_from_low_min: 0.005
+  # 碰上方重要均線連續 3 日收盤未站上 -> 再度停止
+  s3_overhead_fail_days: 3
+  # 防守補強：反彈解鎖期間若收盤有效跌破剛剛解鎖的下方均線 -> 再度停止並升級等待更大均線
+  enable_unlock_ma_breakdown_stop: true
+
+exits:
+  # 硬停損 -15%（全時段無條件生效，含處置期間與進場首日）
+  hard_stop_loss_pct: -0.15
+  # 停利／動能耗盡：持倉滿 2 個交易日後每日判定 -> 次交易日 T+1 開盤市價出場
+  min_holding_days_for_momentum_exit: 2
+  # 條件 1｜每日 12:30 破 10 日線（無收黑／紅黑 K 限制，僅判定 12:30 現價 < 10MA）
+  intraday_check_time: "12:30"
+  ma10_window: 10
+  ma10_require_black_candle: false
+  # 條件 2｜高檔爆量長黑（盤後判定）：昨日 RSI(6) >= 72、收黑、跌幅 <= -4.0%、量 >= 1.8x 20日均量
+  rsi_period: 6
+  cond2_prev_rsi6_min: 72.0
+  cond2_max_daily_return: -0.04
+  cond2_min_vol_ratio: 1.8
+  cond2_require_black_candle: true
+  # 條件 3｜高點獲利回吐（盤後判定）：持倉最高收盤曾達 +18% 且今日收盤自最高收盤回落 >= 10%
+  cond3_min_peak_return: 0.18
+  cond3_min_drawdown_from_peak: 0.10
+  # 處置股豁免（EXCEPT 進處置）：處置期間暫停上述 3 項動能耗盡條件，僅保留 -15% 硬停損
+  exempt_disposition_momentum_exit: true
+
+cache:
+  # SQLite 滾動保留視窗：個股日 K 保留最近 400 個交易日（超過 240MA 需求並維持單檔 ~35-55 MB）
+  stock_daily_keep_trading_days: 400
+  # 加權指數保留全部歷史（不刪舊），確保 1200MA 與策略三狀態機連貫
+  taiex_keep_all: true
